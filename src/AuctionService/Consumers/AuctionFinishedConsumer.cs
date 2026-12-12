@@ -17,7 +17,8 @@ public class AuctionFinishedConsumer : IConsumer<AuctionFinished>
     }
     public async Task Consume(ConsumeContext<AuctionFinished> context)
     {
-        var auction = await _context.Auctions.FindAsync(context.Message.AuctionId);
+        var auction = await _context.Auctions.FindAsync(Guid.Parse(context.Message.AuctionId));
+        if (auction == null) return;
         if (context.Message.ItemSold)
         {
 
