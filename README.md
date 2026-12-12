@@ -45,6 +45,7 @@ This solution follows a microservices architecture. Each service is independentl
 - Uses MongoDB for fast queries.
 - Consumes events to keep search index up-to-date.
 - Directory: `src/SearchService`
+- Go (Gin) rewrite running as a shadow: `src/search-service-go` (see its README and `docs/searchservice-go-migration-plan.md`).
 
 ### IdentityService
 - Manages user authentication and authorization.

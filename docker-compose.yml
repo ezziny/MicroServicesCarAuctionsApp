@@ -98,6 +98,34 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  # Golang rewrite of searchservice run side by side as a shadow
+  #  - own queues (search-go-*) bound to the same Contracts:* exchanges
+  #  - own database (SearchDbShadow) seeded from AuctionService
+  #  - not yet routed by the gateway compare directly on :7009 before cutover
+  # Cutover: point this image/config at the `searchservice` service (same
+  # port/service name) and set Consumer__QueuePrefix=search, MongoDb__Database=SearchDb.
+  searchservice-go:
+    image: ezziny/searchservice-go:latest
+    build:
+      context: ./src/search-service-go
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Username=rabbit
+      - RabbitMq__Password=rabbit
+      - ConnectionStrings__MongoDb=mongodb://mongo:mongo@mongo
+      - AuctionServiceUrl=http://auctionservice
+      - MongoDb__Database=SearchDbShadow
+      - Consumer__QueuePrefix=search-go
+    ports:
+      - 7009:80
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+
   identityservice:
     image: ezziny/identityservice:latest
     build:

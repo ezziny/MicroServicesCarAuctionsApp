@@ -19,7 +19,15 @@ public static class Config
 
     public static IEnumerable<Client> Clients =>
         new Client[]
-        {
+        {   new Client
+            {
+                ClientId = "postman",
+                ClientName = "postman",
+                AllowedScopes = {"openid", "profile", "auctionApp"},
+                RedirectUris = {"https://claude.ai"},
+                ClientSecrets = new [] {new Secret("NotASecret".Sha256())}, //TODO : switch to .env when things are serious
+                AllowedGrantTypes = {GrantType.ResourceOwnerPassword},
+            },
             new Client
             {
                 ClientId = "insomnia",
